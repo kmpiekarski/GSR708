@@ -1,9 +1,10 @@
 clear
 set more off
 
-/*
+
 use "/Users/kmpiekarski/Sites/GSR708/marriage-income.dta"
-*/
+
+
 
 describe
 
@@ -13,41 +14,27 @@ IV: CONRINC continuous
 CV: SATFIN categorical
 */
 
-**** Clean Data /*
-tab HAPMAR, missing
-drop if missing(HAPMAR)
+// summarize raw data
+su HAPMAR CONRINC SATFIN SEX RACE DEGREE YEAR
 
-tab CONRINC, missing
-drop if missing(CONRINC)
+// set alias to filter missing data and selects only respondents who report being married
+gen filterData = !missing(HAPMAR, CONRINC, SATFIN, SEX, RACE, DEGREE, YEAR) & MARITAL==1
 
-tab SATFIN, missing
-drop if missing(SATFIN)
+// preview summary the filtered results
+su HAPMAR CONRINC SATFIN SEX RACE DEGREE YEAR if filterData
 
-tab AGE, missing
-drop if missing(AGE)
+// clean data
+keep if filterData
 
-tab SEX, missing
-drop if missing(SEX)
+// summarize data and note Obs (should be 21,587)
+su
 
-tab DEGREE, missing
-drop if missing(DEGREE)
-
+// save/update cleaned data
 save "/Users/kmpiekarski/Sites/GSR708/marriage-income_clean.dta", replace
-*/
+
+// use cleaned data for remainder of session rather than memory
 use "/Users/kmpiekarski/Sites/GSR708/marriage-income_clean.dta", clear
-/*
 
-**** Select 1000 random samples of total data population
-set seed 12345
-sample 1000
-
-**** save sample data
-save "/Users/kmpiekarski/Sites/GSR708/marriage-income_sample.dta", replace
-
-*/ 
-
-**** load sample data
-// use "/Users/kmpiekarski/Sites/GSR708/marriage-income_sample.dta", clear
 **** Table 1: Descriptive Statistics
 
 su CONRINC, detail
