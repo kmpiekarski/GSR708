@@ -50,9 +50,19 @@ use "/Users/kmpiekarski/Sites/GSR708/marriage-income_clean.dta", clear
 
 **** Table 1: Descriptive Statistics
 
-su CONRINC, detail
-tab HAPMAR
-tab SATFIN
+dtable AGE i.SATFIN CONRINC i.SEX i.RACE i.DEGREE, ///
+	by(HAPMAR) ///
+	sample(, statistics(freq) place(seplabels)) ///
+	sformat("(N=%s)" frequency) ///
+	sformat("(%s)" iqr) ///
+	continuous(AGE, stat(mean sd)) ///
+	continuous(CONRINC, stat(median iqr)) ///
+	nformat(%9.1f mean sd) ///
+	nformat(%12.0fc median iqr) ///
+	nformat(%6.1f fvpercent) ///
+	title("Table 1. Summary Statistics of Marital Happiness, Respondent Income, and Control Variables") ///
+	note("Note: Median (IQR) reported for continuous variables; n (%) reported for categorical variables. Sample restricted to married respondents with non-missing values across all variables; respondent income is restricted to include earners of less than $200,000.") ///
+	export(table1.xlsx, replace)
 
 **** Table 2:  Pairwise Correlation
 
