@@ -17,17 +17,30 @@ CV: SATFIN categorical
 // summarize raw data
 su HAPMAR CONRINC SATFIN SEX RACE DEGREE YEAR
 
-// set alias to filter missing data and selects only respondents who report being married
-gen filterData = !missing(HAPMAR, CONRINC, SATFIN, SEX, RACE, DEGREE, YEAR) & MARITAL==1
+su CONRINC, detail
 
-// preview summary the filtered results
-su HAPMAR CONRINC SATFIN SEX RACE DEGREE YEAR if filterData
+// observe and note high-earning outliers
+tab CONRINC
+
+// restriced results by filtering out earners over $200k to evaluate change in skewness
+su CONRINC if CONRINC < 200000, detail
+
+// creates new variable for restricted results and labels it
+gen adj_CONRINC = CONRINC if CONRINC < 200000
+label variable adj_CONRINC "respondent income less than 200000"
+
+// check if weighting worked
+su adj_CONRINC, detail
+
+/*
+	set alias to filter missing data
+	and selects only respondents who report being married
+	and applies income restriction
+*/
+gen filterData = !missing(HAPMAR, adj_CONRINC, SATFIN, SEX, RACE, DEGREE, YEAR) & MARITAL==1
 
 // clean data
 keep if filterData
-
-// summarize data and note Obs (should be 21,587)
-su
 
 // save/update cleaned data
 save "/Users/kmpiekarski/Sites/GSR708/marriage-income_clean.dta", replace
